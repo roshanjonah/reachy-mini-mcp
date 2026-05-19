@@ -442,9 +442,12 @@ async def startup_event():
     
     # Initialize TTS queue
     try:
-        model_path = os.environ.get("PIPER_MODEL")
-        audio_device = os.environ.get("AUDIO_DEVICE", "sysdefault")
-        tts_queue = AsyncTTSQueue(voice_model=model_path, audio_device=audio_device)
+        tts_queue = AsyncTTSQueue(
+            supertonic_url=os.environ.get("SUPERTONIC_URL"),
+            voice=os.environ.get("SUPERTONIC_VOICE"),
+            steps=int(os.environ["SUPERTONIC_STEPS"]) if "SUPERTONIC_STEPS" in os.environ else None,
+            daemon_url=os.environ.get("REACHY_DAEMON_URL"),
+        )
         print("✓ TTS queue initialized")
     except Exception as e:
         print(f"⚠️  TTS queue initialization failed: {e}")
