@@ -624,9 +624,14 @@ def initialize_server():
 if __name__ == "__main__":
     # Initialize the server and load all tools BEFORE FastMCP starts
     initialize_server()
-    
-    # Run the MCP server
-    mcp.run()
+
+    # Run the MCP server over HTTP on the Tailscale interface so Hermes-personal
+    # on Hetzner can reach it. Original (Reachy R-1/R-2 setup): http transport,
+    # bound to the Reachy's Tailscale IP only (LAN access blocked, tailnet only).
+    # Override host/port via MCP_HTTP_HOST / MCP_HTTP_PORT env vars.
+    mcp_host = os.environ.get("MCP_HTTP_HOST", "100.75.216.93")
+    mcp_port = int(os.environ.get("MCP_HTTP_PORT", "8765"))
+    mcp.run(transport="http", host=mcp_host, port=mcp_port)
 else:
     # If imported as a module, initialize immediately
     initialize_server()
